@@ -30,7 +30,7 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center space-x-8">
-            <Link href="/scan" target="_blank" className="hidden lg:flex items-center gap-2.5 px-6 py-2.5 bg-indigo-600 hover:bg-slate-900 text-white rounded-2xl shadow-xl shadow-indigo-100 transition-all font-black text-[10px] uppercase tracking-widest active:scale-95">
+            <Link href="/scanner" className="hidden lg:flex items-center gap-2.5 px-6 py-2.5 bg-indigo-600 hover:bg-slate-900 text-white rounded-2xl shadow-xl shadow-indigo-100 transition-all font-black text-[10px] uppercase tracking-widest active:scale-95">
                 <i className="fa-solid fa-camera-retro text-sm"></i> Buka Scanner Digital
             </Link>
 

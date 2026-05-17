@@ -4,14 +4,28 @@ import { useState } from 'react';
 import { mockSiswa as siswa, mockKelas as kelas_list } from '@/data/mockDB';
 
 export default function Siswa() {
+    const [siswaList, setSiswaList] = useState(siswa);
     const [selectedSiswa, setSelectedSiswa] = useState([]);
     const [selectAll, setSelectAll] = useState(false);
+
+    const [filterKelas, setFilterKelas] = useState("");
+    const [filterKelamin, setFilterKelamin] = useState("");
+    const [filterStatus, setFilterStatus] = useState("");
+
+    const filteredSiswa = siswaList.filter(s => {
+        const matchKelas = filterKelas === "" || s.nama_kelas === filterKelas;
+        const matchKelamin = filterKelamin === "" || String(s.jk) === filterKelamin;
+        let matchStatus = filterStatus === "" || s.status === filterStatus;
+        if (filterStatus === "skorsing") matchStatus = s.skorsing_until != null;
+        else if (s.skorsing_until != null) matchStatus = false;
+        return matchKelas && matchKelamin && matchStatus;
+    });
 
     const handleSelectAll = (e) => {
         const isChecked = e.target.checked;
         setSelectAll(isChecked);
         if (isChecked) {
-            setSelectedSiswa(siswa.map(s => s.id));
+            setSelectedSiswa(filteredSiswa.map(s => s.id));
         } else {
             setSelectedSiswa([]);
         }
@@ -23,15 +37,27 @@ export default function Siswa() {
             : [...selectedSiswa, id];
         
         setSelectedSiswa(updatedSelection);
-        setSelectAll(updatedSelection.length === siswa.length);
+        setSelectAll(updatedSelection.length === filteredSiswa.length && filteredSiswa.length > 0);
     };
 
     const confirmBulkDelete = () => {
         if(confirm('Apakah Anda yakin ingin menghapus massal data yang dipilih?')) {
+            setSiswaList(siswaList.filter(s => !selectedSiswa.includes(s.id)));
             alert('Fungsi hapus massal ' + selectedSiswa.length + ' data berhasil disimulasikan.');
             setSelectedSiswa([]);
             setSelectAll(false);
         }
+    };
+
+    const handleDelete = (id, nama) => {
+        if(confirm(`Apakah Anda yakin ingin menghapus data siswa ${nama}?`)) {
+            setSiswaList(siswaList.filter(s => s.id !== id));
+            alert(`Data siswa ${nama} berhasil dihapus.`);
+        }
+    };
+
+    const handleAction = (action, nama) => {
+        alert(`Fitur [${action}] untuk siswa ${nama} sedang dalam pengembangan simulasi.`);
     };
 
     return (
@@ -59,16 +85,16 @@ export default function Siswa() {
                 <form className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                     <div className="space-y-2">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Filter Kelas</label>
-                        <select name="kelas" className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 transition-all">
+                        <select value={filterKelas} onChange={e => setFilterKelas(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 transition-all">
                             <option value="">SEMUA KELAS</option>
                             {kelas_list.map(k => (
-                                <option key={k.id} value={k.id}>{k.nama_kelas.toUpperCase()}</option>
+                                <option key={k.id} value={k.nama_kelas}>{k.nama_kelas.toUpperCase()}</option>
                             ))}
                         </select>
                     </div>
                     <div className="space-y-2">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Filter Kelamin</label>
-                        <select name="jk" className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 transition-all">
+                        <select value={filterKelamin} onChange={e => setFilterKelamin(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 transition-all">
                             <option value="">SEMUA JENIS KELAMIN</option>
                             <option value="1">LAKI-LAKI</option>
                             <option value="2">PEREMPUAN</option>
@@ -76,7 +102,7 @@ export default function Siswa() {
                     </div>
                     <div className="space-y-2">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Filter Status</label>
-                        <select name="status" className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 transition-all">
+                        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500 transition-all">
                             <option value="">SEMUA STATUS</option>
                             <option value="aktif">AKTIF</option>
                             <option value="tidak aktif">TIDAK AKTIF</option>
@@ -84,9 +110,9 @@ export default function Siswa() {
                         </select>
                     </div>
                     <div>
-                        <Link href="/siswa" className="w-full bg-slate-100 hover:bg-slate-200 text-slate-500 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2">
+                        <button type="button" onClick={() => { setFilterKelas(""); setFilterKelamin(""); setFilterStatus(""); }} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-500 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2">
                             <i className="fa-solid fa-rotate-left"></i> Reset Filter
-                        </Link>
+                        </button>
                     </div>
                 </form>
             </div>
@@ -129,15 +155,15 @@ export default function Siswa() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
-                            {siswa.length === 0 ? (
+                            {filteredSiswa.length === 0 ? (
                                 <tr>
                                     <td colSpan="7" className="py-20 text-center text-slate-300">
                                         <i className="fa-solid fa-box-open text-6xl mb-4 opacity-20 block"></i>
-                                        <p className="font-black text-xs uppercase tracking-widest">Belum Ada Data Siswa</p>
+                                        <p className="font-black text-xs uppercase tracking-widest">Data Tidak Ditemukan</p>
                                     </td>
                                 </tr>
                             ) : (
-                                siswa.map(row => (
+                                filteredSiswa.map(row => (
                                     <tr key={row.id} className="hover:bg-indigo-50/30 transition-all group">
                                         <td className="px-6 py-5 whitespace-nowrap">
                                             <div className="flex items-center justify-center">
@@ -183,10 +209,10 @@ export default function Siswa() {
                                         </td>
                                         <td className="px-6 py-5 whitespace-nowrap text-right text-xs font-medium">
                                             <div className="flex justify-end gap-2">
-                                                <button className="w-8 h-8 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all shadow-sm" title="Cetak ID Card"><i className="fa-solid fa-id-card"></i></button>
-                                                <button className="w-8 h-8 flex items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all shadow-sm" title="Edit Data"><i className="fa-solid fa-pen"></i></button>
-                                                <button className="w-8 h-8 flex items-center justify-center rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white transition-all shadow-sm" title="Download QR"><i className="fa-solid fa-qrcode"></i></button>
-                                                <button onClick={() => confirm('Hapus?')} className="w-8 h-8 flex items-center justify-center rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all shadow-sm" title="Hapus"><i className="fa-solid fa-trash-can"></i></button>
+                                                <button onClick={() => handleAction('Cetak ID Card', row.nama_siswa)} className="w-8 h-8 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all shadow-sm" title="Cetak ID Card"><i className="fa-solid fa-id-card"></i></button>
+                                                <button onClick={() => handleAction('Edit Data', row.nama_siswa)} className="w-8 h-8 flex items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all shadow-sm" title="Edit Data"><i className="fa-solid fa-pen"></i></button>
+                                                <button onClick={() => handleAction('Download QR Code', row.nama_siswa)} className="w-8 h-8 flex items-center justify-center rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white transition-all shadow-sm" title="Download QR"><i className="fa-solid fa-qrcode"></i></button>
+                                                <button onClick={() => handleDelete(row.id, row.nama_siswa)} className="w-8 h-8 flex items-center justify-center rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all shadow-sm" title="Hapus"><i className="fa-solid fa-trash-can"></i></button>
                                             </div>
                                         </td>
                                     </tr>

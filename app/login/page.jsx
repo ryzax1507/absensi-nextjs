@@ -8,8 +8,14 @@ export default function Login() {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    // Simulate login for now, redirect to dashboard
-    router.push('/');
+    const username = e.target.username.value;
+    const password = e.target.password.value;
+    
+    if (username === 'admin' && password === 'admin') {
+      router.push('/');
+    } else {
+      alert('Username atau kata sandi salah! Gunakan: admin / admin');
+    }
   };
 
   return (
@@ -85,7 +91,7 @@ export default function Login() {
                                 <i className="fa-solid fa-user-shield"></i>
                             </div>
                             <input className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-2xl pl-12 pr-4 py-4 text-sm font-semibold focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm" 
-                                   id="username" name="username" type="text" placeholder="Masukkan ID pengguna" required autoComplete="off" />
+                                   id="username" name="username" type="text" defaultValue="admin" placeholder="Masukkan ID pengguna" required autoComplete="off" />
                         </div>
                     </div>
                     
@@ -96,7 +102,7 @@ export default function Login() {
                                 <i className="fa-solid fa-lock"></i>
                             </div>
                             <input className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-2xl pl-12 pr-12 py-4 text-sm font-bold focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm font-mono tracking-widest" 
-                                   id="password" name="password" type="password" placeholder="••••••••" required />
+                                   id="password" name="password" type="password" defaultValue="admin" placeholder="••••••••" required />
                         </div>
                     </div>
 
